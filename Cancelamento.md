@@ -4,7 +4,7 @@ Função para Cancelar a CTe:
 
 		try {
 			// Inicia As Configurações
-//			ConfiguracoesIniciaisCte config =  PrincipalTeste.iniciaConfigurações();
+			ConfiguracoesIniciaisCte config =  PrincipalTeste.iniciaConfigurações();
 
 			String id = "ID110111" + chave + "01";
 
