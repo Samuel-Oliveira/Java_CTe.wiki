@@ -1,6 +1,7 @@
 Exemplo de Como Ficaria o Envio da CT-e.
 
-                // Inicia As Configurações
+	try{
+		// Inicia As Configurações
 		ConfiguracoesIniciaisCte config =  PrincipalTeste.iniciaConfigurações();
 		
 		br.inf.portalfiscal.cte.schema_200.enviCTe.TCTe cte = new br.inf.portalfiscal.cte.schema_200.enviCTe.TCTe();
