@@ -4,7 +4,7 @@ Função para consultar o Status de Serviço Da Sefaz:
 
 	try {
 			// Inicia As Configurações
-//			ConfiguracoesIniciaisCte config = PrincipalTeste.iniciaConfigurações();
+			ConfiguracoesIniciaisCte config = PrincipalTeste.iniciaConfigurações();
 			
 			br.inf.portalfiscal.cte.schema_200.consStatServCTe.TConsStatServ consStatServ = new br.inf.portalfiscal.cte.schema_200.consStatServCTe.TConsStatServ();
 			consStatServ.setTpAmb(config.getAmbiente());
