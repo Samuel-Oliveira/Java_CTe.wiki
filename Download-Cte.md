@@ -24,8 +24,8 @@ Função para fazer a Consulta e download de Cte:
             //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
             ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-            String cnpj = "18521886000184"; // TODO Preencher Cnpj
-            String nsu = "000000000000000";
+            String cnpj = ""; // TODO Preencher Cnpj
+            String nsu = "000000000000000";// TODO Preencher Nsu
 
             RetDistDFeInt retorno = Cte.distribuicaoDfe(ConstantesCte.TIPOS.CNPJ, cnpj, nsu);
             System.out.println("Status:" + retorno.getCStat());
