@@ -1,29 +1,49 @@
 # **Situação Cte**
 Função para consultar a Situação da Cte na Sefaz:
 
+	import br.com.samuelweb.certificado.exception.CertificadoException;
+	import br.com.samuelweb.cte.Cte;
+	import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
+	import br.com.samuelweb.cte.exception.EmissorException;
+	import br.com.samuelweb.util.ObjetoUtil;
+	import br.com.samuelweb.util.XmlUtil;
+	import br.inf.portalfiscal.cte.schema_300.enviCTe.TEnviCTe;
+	import br.inf.portalfiscal.cte.schema_300.procCTe.TProtCTe;
+	import br.inf.portalfiscal.cte.schema_300.retConsSitCTe.TRetConsSitCTe;
+	import javax.xml.bind.JAXBException;
+
+	/**
+	 * @author Samuel Oliveira
+	 *
+	 */
+	public class ConsultaCte {
+
+    public static void main(String[] args) {
+
 		try {
-			// Inicia As Configurações
-			ConfiguracoesIniciaisCte config =  iniciaConfigurações();
+            ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-			br.inf.portalfiscal.cte.schema_200.consSitCTe.TConsSitCTe consSitCTe = new br.inf.portalfiscal.cte.schema_200.consSitCTe.TConsSitCTe();
-			consSitCTe.setVersao(config.getVersaoCte());
-			consSitCTe.setTpAmb(config.getAmbiente());
-			consSitCTe.setXServ("CONSULTAR");
-			consSitCTe.setChCTe(chave);
+            String chave = ""; // TODO Preencha A Chave
 
-			br.inf.portalfiscal.cte.schema_200.retConsSitCTe.TRetConsSitCTe retorno = Cte.consultaXml(consSitCTe , false);
+            TRetConsSitCTe retorno = Cte.consultaXml(chave);
+
 			System.out.println("Status:" + retorno.getCStat());
 			System.out.println("Motivo:" + retorno.getXMotivo());
-			System.out.println("Data:" + retorno.getProtCTe().getInfProt().getDhRecbto());
 
 			// Transforma O ProtCte do Retorno em XML
-			String xmlProtCte = XmlUtil.objectToXml(retorno.getProtCTe());
-			System.out.println("ProtCte: " + xmlProtCte);
-			
-			//Pega a NOta Assinado e Adiciona o Protocolo. Transformando ela em ProcNfe.
-			TEnviCTe enviCte = XmlUtil.xmlToObject(XmlUtil.leXml("d:/xml/NotaAssinada.xml"), TEnviCTe.class);
-			System.out.println("Xml Final: " + XmlUtil.criaCteProc(enviCte, retorno.getProtCTe()));
+			String infProt = ObjetoUtil.elementToString(retorno.getProtCTe().getAny());
+			TProtCTe tProtCTe = new TProtCTe();
+			tProtCTe.setVersao(retorno.getProtCTe().getVersao());
+			tProtCTe.setInfProt( XmlUtil.xmlToObject(infProt, TProtCTe.InfProt.class));
 
-		} catch (CteException | JAXBException e) {
+			//Pega a NOta Assinado e Adiciona o Protocolo. Transformando ela em ProcNfe.
+			TEnviCTe enviCte = XmlUtil.xmlToObject(XmlUtil.leXml("d:/teste/cte/teste.xml"), TEnviCTe.class);
+			System.out.println("Xml Final: " + XmlUtil.criaCteProc(enviCte, tProtCTe));
+
+		} catch (EmissorException | JAXBException | CertificadoException e) {
 			System.out.println("Erro:" + e.getMessage());
 		}
+
+
+	}
+	}
