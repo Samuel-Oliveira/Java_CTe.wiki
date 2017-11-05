@@ -21,6 +21,7 @@ Função para consultar a Situação da Cte na Sefaz:
     public static void main(String[] args) {
 
 		try {
+			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
 			ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
 			String chave = ""; // TODO Preencha A Chave
