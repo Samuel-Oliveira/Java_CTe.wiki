@@ -1,51 +1,91 @@
 # **Cancelamento**
 
 Função para Cancelar a CTe:
+import br.com.samuelweb.certificado.exception.CertificadoException;
+import br.com.samuelweb.cte.Cte;
+import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
+import br.com.samuelweb.cte.dom.StatusCte;
+import br.com.samuelweb.cte.exception.EmissorException;
+import br.com.samuelweb.util.ConstantesCte;
+import br.com.samuelweb.util.ObjetoUtil;
+import br.com.samuelweb.util.XmlUtil;
+import br.inf.portalfiscal.cte.schema_300.evCancCTe.EvCancCTe;
+import br.inf.portalfiscal.cte.schema_300.evCancCTe.TEvento;
+import br.inf.portalfiscal.cte.schema_300.evCancCTe.TProcEvento;
+import br.inf.portalfiscal.cte.schema_300.evCancCTe.TRetEvento;
+
+import javax.xml.bind.JAXBException;
+import java.time.LocalDateTime;
+
+
+/**
+ * @author Samuel Oliveira
+ *
+ */
+public class Cancelar {
+
+    public static void main(String[] args) {
 
 		try {
-			// Inicia As Configurações
-			ConfiguracoesIniciaisCte config =  PrincipalTeste.iniciaConfigurações();
+                        // Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
+			ConfiguracoesIniciais config =  ConfigTeste.iniciaConfiguracoes();
 
-			String id = "ID110111" + chave + "01";
+			String chave = ""; // Preencha a Chave
+			String protocolo = ""; // Preencha o Protocolo
+			String cnpj = ""; //Preencha o Cnpj
+			String numeroSeqCancelamento = "01"; // Prencha o Sequencial com 2 digitos e Zero a esquerda  
+			String id = "ID"+ ConstantesCte.EVENTOS.CANCELAMENTO_COD + chave + numeroSeqCancelamento;
+			String justificativa = "Teste de Cancelmento"; // Preencha a Justificativa
 
-			br.inf.portalfiscal.cte.schema_200.evCancCTe.TEvento enviEvento = new br.inf.portalfiscal.cte.schema_200.evCancCTe.TEvento();
-			enviEvento.setVersao(config.getVersaoCte());
+			TEvento enviEvento = new TEvento();
+			enviEvento.setVersao(config.getVersao());
 
-			br.inf.portalfiscal.cte.schema_200.evCancCTe.TEvento.InfEvento infoEvento = new br.inf.portalfiscal.cte.schema_200.evCancCTe.TEvento.InfEvento();
+			TEvento.InfEvento infoEvento = new TEvento.InfEvento();
 			infoEvento.setId(id);
 			infoEvento.setCOrgao(config.getEstado().getCodigoIbge());
 			infoEvento.setTpAmb(config.getAmbiente());
 			infoEvento.setCNPJ(cnpj);
 			infoEvento.setChCTe(chave);
-			infoEvento.setDhEvento(data);
-			infoEvento.setTpEvento("110111");
-			infoEvento.setNSeqEvento("1");
+			infoEvento.setDhEvento(XmlUtil.dataCte(LocalDateTime.now()));
+			infoEvento.setTpEvento(ConstantesCte.EVENTOS.CANCELAMENTO_COD);
+			infoEvento.setNSeqEvento(Integer.valueOf(numeroSeqCancelamento).toString());
 
-			br.inf.portalfiscal.cte.schema_200.evCancCTe.EvCancCTe eventoCancela = new br.inf.portalfiscal.cte.schema_200.evCancCTe.EvCancCTe();
-			eventoCancela.setDescEvento("Cancelamento");
+			EvCancCTe eventoCancela = new EvCancCTe();
+			eventoCancela.setDescEvento(ConstantesCte.EVENTOS.CANCELAMENTO_DESC);
 			eventoCancela.setNProt(protocolo);
-			eventoCancela.setXJust("Teste de Cancelmento");
-			
-			br.inf.portalfiscal.cte.schema_200.evCancCTe.TEvento.InfEvento.DetEvento detEvento = new br.inf.portalfiscal.cte.schema_200.evCancCTe.TEvento.InfEvento.DetEvento();
-			detEvento.setVersaoEvento(config.getVersaoCte());			
-			detEvento.setAny(ObjetoUtil.objectToElement(eventoCancela, br.inf.portalfiscal.cte.schema_200.evCancCTe.EvCancCTe.class, "evCancCTe"));
-			
+			eventoCancela.setXJust(justificativa);
+
+			TEvento.InfEvento.DetEvento detEvento = new TEvento.InfEvento.DetEvento();
+			detEvento.setVersaoEvento(config.getVersao());
+			detEvento.setAny(ObjetoUtil.objectToElement(eventoCancela, EvCancCTe.class, "evCancCTe"));
+
 			infoEvento.setDetEvento(detEvento);
 			enviEvento.setInfEvento(infoEvento);
-			
-			br.inf.portalfiscal.cte.schema_200.evCancCTe.TRetEvento retorno = Cte.cancelarCte(enviEvento, true);
-			System.out.println("Status:" + retorno.getInfEvento().getCStat());
-			System.out.println("Motivo:" + retorno.getInfEvento().getXMotivo());
-			System.out.println("Data:" + retorno.getInfEvento().getDhRegEvento());
 
-			// Cria TProcEventoCTe
-			br.inf.portalfiscal.cte.schema_200.evCancCTe.TProcEvento procEvento = new br.inf.portalfiscal.cte.schema_200.evCancCTe.TProcEvento();
-			procEvento.setVersao(config.getVersaoCte());
-			procEvento.setEventoCTe(enviEvento);
-			procEvento.setRetEventoCTe(retorno);
+			TRetEvento retorno = Cte.cancelarCte(enviEvento, true);
 
-			System.out.println("Xml Final Proc: "+XmlUtil.objectToXml(procEvento));
+			if(!retorno.getInfEvento().getCStat().equals(StatusCte.EVENTO_VINCULADO.getCode())){
 
-		} catch (CteException | JAXBException e) {
+				System.out.println("Erro Status:" + retorno.getInfEvento().getCStat());
+				System.out.println("Erro Motivo:" + retorno.getInfEvento().getXMotivo());
+
+			} else{
+
+				System.out.println("Status:" + retorno.getInfEvento().getCStat());
+				System.out.println("Motivo:" + retorno.getInfEvento().getXMotivo());
+				System.out.println("Data:" + retorno.getInfEvento().getDhRegEvento());
+
+				// Cria TProcEventoCTe
+				TProcEvento procEvento = new TProcEvento();
+				procEvento.setVersao(config.getVersao());
+				procEvento.setEventoCTe(enviEvento);
+				procEvento.setRetEventoCTe(retorno);
+
+				System.out.println("Xml Final Cancelamento Proc: "+ XmlUtil.objectCteToXml(procEvento));
+			}
+
+		} catch (EmissorException | JAXBException | CertificadoException e) {
 			System.out.println("Erro:" + e.getMessage());
 		}
+	}
+}
