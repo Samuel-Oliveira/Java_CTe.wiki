@@ -2,34 +2,62 @@
 
 Função para Inutilizar faixa de números da Cte:
 
+	import br.com.samuelweb.certificado.exception.CertificadoException;
+	import br.com.samuelweb.cte.Cte;
+	import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
+	import br.com.samuelweb.cte.exception.EmissorException;
+	import br.com.samuelweb.util.ConstantesCte;
+	import br.inf.portalfiscal.cte.schema_300.inutCTe.TInutCTe;
+	import br.inf.portalfiscal.cte.schema_300.retInutCTe.TRetInutCTe;
+
+	/**
+	 * @author Samuel Oliveira
+	 *
+	 */
+	public class Inutilizar {
+
+	public static void main(String[] args) {
+
 		try {
-			// Inicia As Configurações
-			ConfiguracoesIniciaisCte config =  iniciaConfigurações();
+			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
+			ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-			br.inf.portalfiscal.cte.schema_200.inutCTe.TInutCTe inutCTe = new br.inf.portalfiscal.cte.schema_200.inutCTe.TInutCTe();
-			inutCTe.setVersao(config.getVersaoCte());
+			String numeroInicial = "000005560"; // TODO Preencha Numeração Inicial Com 9 Digitos e 0 a esquerda
+			String numeroFinal = "000005565"; // TODO Preencha Numeração Final Com 9 Digitos e 0 a esquerda
+			String cnpj = "18521886000184"; // TODO Preencha Cnpj
+			String serie = "1"; // TODO Preencha Serie
+			String modelo = "57"; // TODO Preencha MOdelo
+			String id = "ID" +config.getEstado().getCodigoIbge() + cnpj + modelo + "00"+ serie +numeroInicial+numeroFinal;
+			String ano = "17"; // TODO Preencha Ano
+			String justificativa = "Teste na Inutilizacao da Cte";  // TODO Preencha Justificativa
 
-			br.inf.portalfiscal.cte.schema_200.inutCTe.TInutCTe.InfInut infInut = new br.inf.portalfiscal.cte.schema_200.inutCTe.TInutCTe.InfInut();
+			TInutCTe inutCTe = new TInutCTe();
+			inutCTe.setVersao(config.getVersao());
+
+			TInutCTe.InfInut infInut = new TInutCTe.InfInut();
 			infInut.setId(id);
 			infInut.setTpAmb(config.getAmbiente());
-			infInut.setXServ("INUTILIZAR");
+			infInut.setXServ(ConstantesCte.EVENTOS.INUTILIZAR);
 			infInut.setCUF(config.getEstado().getCodigoIbge());
-			infInut.setAno(Short.parseShort("17"));
+			infInut.setAno(Short.parseShort(ano));
 			infInut.setCNPJ(cnpj);
-			infInut.setMod("57");
-			infInut.setSerie("1");
-			infInut.setNCTIni(numeroInicial);
-			infInut.setNCTFin(numeroFinal);
+			infInut.setMod(modelo);
+			infInut.setSerie(serie);
+			infInut.setNCTIni(Integer.valueOf(numeroInicial).toString());
+			infInut.setNCTFin(Integer.valueOf(numeroFinal).toString());
 
-			infInut.setXJust("Teste na Inutilizacao da Cte");
+			infInut.setXJust(justificativa);
 			inutCTe.setInfInut(infInut);
 
-			br.inf.portalfiscal.cte.schema_200.retInutCTe.TRetInutCTe retorno = Cte.inutilizacao(inutCTe,true);
-			br.inf.portalfiscal.cte.schema_200.retInutCTe.TRetInutCTe.InfInut infRetorno = retorno.getInfInut();
+			TRetInutCTe retorno = Cte.inutilizacao(inutCTe,true);
+			br.inf.portalfiscal.cte.schema_300.retInutCTe.TRetInutCTe.InfInut infRetorno = retorno.getInfInut();
+
 			System.out.println("Status:" + infRetorno.getCStat());
 			System.out.println("Motivo:" + infRetorno.getXMotivo());
 			System.out.println("Data:" + infRetorno.getDhRecbto());
 
-		} catch (CteException e) {
+		} catch (EmissorException | CertificadoException e) {
 			System.out.println("Erro:" + e.getMessage());
 		}
+	}
+	}
