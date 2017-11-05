@@ -2,29 +2,27 @@
 
 Função para Cancelar a CTe:
 
-
-import br.com.samuelweb.certificado.exception.CertificadoException;
-import br.com.samuelweb.cte.Cte;
-import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-import br.com.samuelweb.cte.dom.StatusCte;
-import br.com.samuelweb.cte.exception.EmissorException;
-import br.com.samuelweb.util.ConstantesCte;
-import br.com.samuelweb.util.ObjetoUtil;
-import br.com.samuelweb.util.XmlUtil;
-import br.inf.portalfiscal.cte.schema_300.evCancCTe.EvCancCTe;
-import br.inf.portalfiscal.cte.schema_300.evCancCTe.TEvento;
-import br.inf.portalfiscal.cte.schema_300.evCancCTe.TProcEvento;
-import br.inf.portalfiscal.cte.schema_300.evCancCTe.TRetEvento;
-
-import javax.xml.bind.JAXBException;
-import java.time.LocalDateTime;
+    import br.com.samuelweb.certificado.exception.CertificadoException;
+    import br.com.samuelweb.cte.Cte;
+    import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
+    import br.com.samuelweb.cte.dom.StatusCte;
+    import br.com.samuelweb.cte.exception.EmissorException;
+    import br.com.samuelweb.util.ConstantesCte;
+    import br.com.samuelweb.util.ObjetoUtil;
+    import br.com.samuelweb.util.XmlUtil;
+    import br.inf.portalfiscal.cte.schema_300.evCancCTe.EvCancCTe;
+    import br.inf.portalfiscal.cte.schema_300.evCancCTe.TEvento;
+    import br.inf.portalfiscal.cte.schema_300.evCancCTe.TProcEvento;
+    import br.inf.portalfiscal.cte.schema_300.evCancCTe.TRetEvento;
+    import javax.xml.bind.JAXBException;
+    import java.time.LocalDateTime;
 
 
-/**
- * @author Samuel Oliveira
- *
- */
-public class Cancelar {
+    /**
+     * @author Samuel Oliveira
+     *
+     */
+    public class Cancelar {
 
     public static void main(String[] args) {
 
