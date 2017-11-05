@@ -1,6 +1,8 @@
 # **Cancelamento**
 
 Função para Cancelar a CTe:
+
+
 import br.com.samuelweb.certificado.exception.CertificadoException;
 import br.com.samuelweb.cte.Cte;
 import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
