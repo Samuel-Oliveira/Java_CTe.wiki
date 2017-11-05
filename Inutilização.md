@@ -24,7 +24,7 @@ Função para Inutilizar faixa de números da Cte:
 
 			String numeroInicial = "000005560"; // TODO Preencha Numeração Inicial Com 9 Digitos e 0 a esquerda
 			String numeroFinal = "000005565"; // TODO Preencha Numeração Final Com 9 Digitos e 0 a esquerda
-			String cnpj = "18521886000184"; // TODO Preencha Cnpj
+			String cnpj = ""; // TODO Preencha Cnpj
 			String serie = "1"; // TODO Preencha Serie
 			String modelo = "57"; // TODO Preencha MOdelo
 			String id = "ID" +config.getEstado().getCodigoIbge() + cnpj + modelo + "00"+ serie +numeroInicial+numeroFinal;
