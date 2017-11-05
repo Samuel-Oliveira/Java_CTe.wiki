@@ -6,20 +6,20 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
 
               public static ConfiguracoesIniciaisCte iniciaConfigurações() throws CteException {
 		// Certificado Windows
-		Certificado certificado = CertificadoUtil.listaCertificadosWindows().get(0);
+		Certificado certificado = CertificadoService.listaCertificadosWindows().get(0);
 			
 		return ConfiguracoesIniciaisCte.iniciaConfiguracoes(Estados.GO, ConstantesUtil.AMBIENTE.HOMOLOGACAO,
-				certificado, "C:\\Cte\\Schemas_200", ConstantesUtil.VERSAO.V2_00);
+				certificado, "C:\\Cte\\Schemas", ConstantesUtil.VERSAO.V3_00);
 	}
 
 ## Certificado Digital por Arquivo .pfx
 
 	public static ConfiguracoesIniciaisCte iniciaConfigurações() throws CteException {
 		// Certificado Arquivo, Parametros: -Caminho Certificado, - Senha
-		Certificado certificado = CertificadoUtil.certificadoPfx("c:/certificado/certificado.pfx", "123456");
+		Certificado certificado = CertificadoService.certificadoPfx("c:/certificado/certificado.pfx", "123456");
 
 		return ConfiguracoesIniciaisCte.iniciaConfiguracoes(Estados.GO, ConstantesUtil.AMBIENTE.HOMOLOGACAO,
-				certificado, "C:\\Cte\\Schemas_200", ConstantesUtil.VERSAO.V2_00);
+				certificado, "C:\\Cte\\Schemas", ConstantesUtil.VERSAO.V3_00);
 	}
 
 
