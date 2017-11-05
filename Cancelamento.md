@@ -27,7 +27,7 @@ Função para Cancelar a CTe:
     public static void main(String[] args) {
 
 		try {
-                        // Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
+			// Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
 			ConfiguracoesIniciais config =  ConfigTeste.iniciaConfiguracoes();
 
 			String chave = ""; // Preencha a Chave
@@ -88,4 +88,4 @@ Função para Cancelar a CTe:
 			System.out.println("Erro:" + e.getMessage());
 		}
 	}
-}
+	}
