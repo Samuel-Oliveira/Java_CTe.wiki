@@ -28,10 +28,10 @@ Função para Gerar a Carta De Correção Eletrônica:
             //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
             ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-            String chave = "52171118521886000184570010000001001000001000"; //Preencha a Chave
+            String chave = ""; //Preencha a Chave
             String numeroSeqEvento = "01"; //Preencha o NUmero Sequencial com 2 Digitos e Zero a esquerda
             String id = "ID" + ConstantesCte.EVENTOS.CCE_COD + chave + numeroSeqEvento; //Preencha o Id
-            String cnpj = "18521886000184"; //Preencha o Cnpj
+            String cnpj = ""; //Preencha o Cnpj
 
             TEvento enviEvento = new TEvento();
             enviEvento.setVersao(config.getVersao());
@@ -51,9 +51,9 @@ Função para Gerar a Carta De Correção Eletrônica:
             eventoCCe.setXCondUso(ConstantesCte.EVENTOS.CCE_COND_USO);
 
             EvCCeCTe.InfCorrecao infCorrecao = new EvCCeCTe.InfCorrecao();
-            infCorrecao.setGrupoAlterado("enderReme"); //Preencha
-            infCorrecao.setCampoAlterado("nro"); //Preencha
-            infCorrecao.setValorAlterado("1234"); //Preencha
+            infCorrecao.setGrupoAlterado(""); //Preencha
+            infCorrecao.setCampoAlterado(""); //Preencha
+            infCorrecao.setValorAlterado(""); //Preencha
             eventoCCe.getInfCorrecao().add(infCorrecao);
 
             TEvento.InfEvento.DetEvento detEvento = new TEvento.InfEvento.DetEvento();
