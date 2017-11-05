@@ -21,11 +21,11 @@ Função para consultar a Situação da Cte na Sefaz:
     public static void main(String[] args) {
 
 		try {
-            ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
+			ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-            String chave = ""; // TODO Preencha A Chave
+			String chave = ""; // TODO Preencha A Chave
 
-            TRetConsSitCTe retorno = Cte.consultaXml(chave);
+			TRetConsSitCTe retorno = Cte.consultaXml(chave);
 
 			System.out.println("Status:" + retorno.getCStat());
 			System.out.println("Motivo:" + retorno.getXMotivo());
