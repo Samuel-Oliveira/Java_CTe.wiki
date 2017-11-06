@@ -1,4 +1,4 @@
-# **Carta De Correção Eletrônica**
+# **Carta De Correção Eletrônica Cte**
 
 Função para Gerar a Carta De Correção Eletrônica:
 
