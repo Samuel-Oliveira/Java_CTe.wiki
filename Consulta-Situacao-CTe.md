@@ -4,9 +4,9 @@ Função para consultar a Situação da Cte na Sefaz:
 	import br.com.samuelweb.certificado.exception.CertificadoException;
 	import br.com.samuelweb.cte.Cte;
 	import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-	import br.com.samuelweb.cte.exception.EmissorException;
-	import br.com.samuelweb.util.ObjetoUtil;
-	import br.com.samuelweb.util.XmlUtil;
+	import br.com.samuelweb.cte.exception.CteException;
+	import br.com.samuelweb.cte.util.ObjetoUtil;
+	import br.com.samuelweb.cte.util.XmlUtil;
 	import br.inf.portalfiscal.cte.schema_300.enviCTe.TEnviCTe;
 	import br.inf.portalfiscal.cte.schema_300.procCTe.TProtCTe;
 	import br.inf.portalfiscal.cte.schema_300.retConsSitCTe.TRetConsSitCTe;
@@ -22,11 +22,11 @@ Função para consultar a Situação da Cte na Sefaz:
 
 		try {
 			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
-			ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
+            ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-			String chave = ""; // TODO Preencha A Chave
+            String chave = ""; // TODO Preencha A Chave
 
-			TRetConsSitCTe retorno = Cte.consultaXml(chave);
+            TRetConsSitCTe retorno = Cte.consultaXml(chave);
 
 			System.out.println("Status:" + retorno.getCStat());
 			System.out.println("Motivo:" + retorno.getXMotivo());
@@ -41,7 +41,7 @@ Função para consultar a Situação da Cte na Sefaz:
 			TEnviCTe enviCte = XmlUtil.xmlToObject(XmlUtil.leXml("d:/teste/cte/teste.xml"), TEnviCTe.class);
 			System.out.println("Xml Final: " + XmlUtil.criaCteProc(enviCte, tProtCTe));
 
-		} catch (EmissorException | JAXBException | CertificadoException e) {
+		} catch (CteException | JAXBException | CertificadoException e) {
 			System.out.println("Erro:" + e.getMessage());
 		}
 
