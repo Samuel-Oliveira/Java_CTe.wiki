@@ -5,22 +5,22 @@ Função para Gerar a Carta De Correção Eletrônica:
     import br.com.samuelweb.certificado.exception.CertificadoException;
     import br.com.samuelweb.cte.Cte;
     import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-    import br.com.samuelweb.cte.dom.StatusCte;
-    import br.com.samuelweb.cte.exception.EmissorException;
-    import br.com.samuelweb.util.ConstantesCte;
-    import br.com.samuelweb.util.ObjetoUtil;
-    import br.com.samuelweb.util.XmlUtil;
+    import br.com.samuelweb.cte.dom.StatusEnum;
+    import br.com.samuelweb.cte.exception.CteException;
+    import br.com.samuelweb.cte.util.ConstantesCte;
+    import br.com.samuelweb.cte.util.ObjetoUtil;
+    import br.com.samuelweb.cte.util.XmlUtil;
     import br.inf.portalfiscal.cte.schema_300.evCCeCTe.EvCCeCTe;
     import br.inf.portalfiscal.cte.schema_300.evCCeCTe.TEvento;
     import br.inf.portalfiscal.cte.schema_300.evCCeCTe.TProcEvento;
     import br.inf.portalfiscal.cte.schema_300.evCCeCTe.TRetEvento;
     import javax.xml.bind.JAXBException;
     import java.time.LocalDateTime;
-
+    
     /**
      * @author Samuel Oliveira
      */
-    public class CCe {
+    public class CCeCte {
 
     public static void main(String[] args) {
 
@@ -28,10 +28,10 @@ Função para Gerar a Carta De Correção Eletrônica:
             //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
             ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-            String chave = ""; //TODO Preencha a Chave
-            String numeroSeqEvento = "01"; //TODO Preencha o NUmero Sequencial com 2 Digitos e Zero a esquerda
+            String chave = ""; // TODO Preencha a Chave
+            String numeroSeqEvento = "01"; // TODO Preencha o NUmero Sequencial com 2 Digitos e Zero a esquerda
             String id = "ID" + ConstantesCte.EVENTOS.CCE_COD + chave + numeroSeqEvento;
-            String cnpj = ""; //TODO Preencha o Cnpj
+            String cnpj = ""; // TODO Preencha o Cnpj
 
             TEvento enviEvento = new TEvento();
             enviEvento.setVersao(config.getVersao());
@@ -51,9 +51,9 @@ Função para Gerar a Carta De Correção Eletrônica:
             eventoCCe.setXCondUso(ConstantesCte.EVENTOS.CCE_COND_USO);
 
             EvCCeCTe.InfCorrecao infCorrecao = new EvCCeCTe.InfCorrecao();
-            infCorrecao.setGrupoAlterado(""); //TODO Preencha
-            infCorrecao.setCampoAlterado(""); //TODO Preencha
-            infCorrecao.setValorAlterado(""); //TODO Preencha
+            infCorrecao.setGrupoAlterado("enderReme"); // TODO Preencha
+            infCorrecao.setCampoAlterado("nro"); // TODO Preencha
+            infCorrecao.setValorAlterado("1234"); // TODO Preencha
             eventoCCe.getInfCorrecao().add(infCorrecao);
 
             TEvento.InfEvento.DetEvento detEvento = new TEvento.InfEvento.DetEvento();
@@ -65,7 +65,7 @@ Função para Gerar a Carta De Correção Eletrônica:
 
             TRetEvento retorno = Cte.cceCte(enviEvento, true);
 
-            if (!retorno.getInfEvento().getCStat().equals(StatusCte.EVENTO_VINCULADO.getCode())) {
+            if (!retorno.getInfEvento().getCStat().equals(StatusEnum.EVENTO_VINCULADO.getCode())) {
                 System.out.println("Erro Status:" + retorno.getInfEvento().getCStat());
                 System.out.println("Erro Motivo:" + retorno.getInfEvento().getXMotivo());
             } else {
@@ -83,9 +83,8 @@ Função para Gerar a Carta De Correção Eletrônica:
                 System.out.println("Xml Final Carta de Correção Proc: " + XmlUtil.objectCteToXml(procEvento));
             }
 
-        } catch (EmissorException | JAXBException | CertificadoException e) {
+        } catch (CteException | JAXBException | CertificadoException e) {
             System.out.println("Erro:" + e.getMessage());
         }
     }
-
     }
