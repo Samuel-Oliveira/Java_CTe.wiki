@@ -27,7 +27,7 @@ Exemplo de Como Ficaria o Envio da CT-e.
             String numero = "105"; //TODO Preencha o NUmero
             String numeroChave = "000000" + numero;
             String cct = "00000" + numero;
-            String cnpj = "18521886000184"; //TODO Preencha o Cnpj
+            String cnpj = ""; //TODO Preencha o Cnpj
 
             // Inicia As Configurações
 
@@ -82,9 +82,9 @@ Exemplo de Como Ficaria o Envio da CT-e.
 
             br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Emit emit = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Emit();
             emit.setCNPJ(cnpj);
-            emit.setIE("105790257");
-            emit.setXNome("TRC TRANSPORTES LTDA");
-            emit.setXFant("TRC TRANSPORTES LTDA");
+            emit.setIE("");
+            emit.setXNome("");
+            emit.setXFant("");
 
             br.inf.portalfiscal.cte.schema_300.enviCTe.TEndeEmi enderEmit = new br.inf.portalfiscal.cte.schema_300.enviCTe.TEndeEmi();
             enderEmit.setXLgr("AV SANTO ANTONIO & CIA");
@@ -101,8 +101,8 @@ Exemplo de Como Ficaria o Envio da CT-e.
             infCTe.setEmit(emit);
 
             br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Rem rem = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Rem();
-            rem.setCNPJ("01241994000605");
-            rem.setIE("103255788");
+            rem.setCNPJ("");
+            rem.setIE("");
             rem.setXNome("CT-E EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL");
             rem.setEmail("samuel@autocomsistemas.com.br");
 
@@ -120,8 +120,8 @@ Exemplo de Como Ficaria o Envio da CT-e.
             infCTe.setRem(rem);
 
             br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Dest dest = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Dest();
-            dest.setCNPJ("07826959000120");
-            dest.setIE("104024585");
+            dest.setCNPJ("");
+            dest.setIE("");
             dest.setXNome("CT-E EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL");
             dest.setEmail("samuel@autocomsistemas.com.br");
 
@@ -176,7 +176,7 @@ Exemplo de Como Ficaria o Envio da CT-e.
             infModal.setVersaoModal(config.getVersao());
 
             br.inf.portalfiscal.cte.schema_300.cteModalRodoviario.Rodo rodo = new br.inf.portalfiscal.cte.schema_300.cteModalRodoviario.Rodo();
-            rodo.setRNTRC("47008950");
+            rodo.setRNTRC("");
 
             infModal.setAny(ObjetoUtil.objectToElement(rodo, Rodo.class, "rodo"));
 
