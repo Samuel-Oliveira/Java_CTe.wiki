@@ -3,10 +3,10 @@ Exemplo de Como Ficaria o Envio da CT-e.
     import br.com.samuelweb.certificado.exception.CertificadoException;
     import br.com.samuelweb.cte.Cte;
     import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-    import br.com.samuelweb.cte.dom.StatusCte;
-    import br.com.samuelweb.cte.exception.EmissorException;
-    import br.com.samuelweb.util.ObjetoUtil;
-    import br.com.samuelweb.util.XmlUtil;
+    import br.com.samuelweb.cte.dom.StatusEnum;
+    import br.com.samuelweb.cte.exception.CteException;
+    import br.com.samuelweb.cte.util.ObjetoUtil;
+    import br.com.samuelweb.cte.util.XmlUtil;
     import br.inf.portalfiscal.cte.schema_300.cteModalRodoviario.Rodo;
     import br.inf.portalfiscal.cte.schema_300.enviCTe.TEnviCTe;
     import br.inf.portalfiscal.cte.schema_300.retEnviCTe.TRetEnviCTe;
@@ -16,7 +16,7 @@ Exemplo de Como Ficaria o Envio da CT-e.
     /**
      * @author Samuel Oliveira
      */
-    public class Envio {
+    public class EnvioCte {
 
     public static void main(String[] args) {
 
@@ -24,10 +24,10 @@ Exemplo de Como Ficaria o Envio da CT-e.
             //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
             ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-            String numero = "103"; //TODO Preencha o NUmero
+            String numero = "105"; //TODO Preencha o NUmero
             String numeroChave = "000000" + numero;
             String cct = "00000" + numero;
-            String cnpj = ""; //TODO Preencha o Cnpj
+            String cnpj = "18521886000184"; //TODO Preencha o Cnpj
 
             // Inicia As Configurações
 
@@ -35,7 +35,7 @@ Exemplo de Como Ficaria o Envio da CT-e.
             br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte infCTe = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte();
 
             // Substitua X Pela Chave
-            String chave = ""; //TODO Preencha a Chave
+            String chave = "521711" + cnpj + "57001" + numeroChave + "1" + cct; //TODO Preencha a Chave
             String chaveCompl = chave + XmlUtil.modulo11(chave);
 
             infCTe.setId("CTe" + chaveCompl);
@@ -199,8 +199,8 @@ Exemplo de Como Ficaria o Envio da CT-e.
 
             // Envia a Cte para a Sefaz
             TRetEnviCTe retorno = Cte.enviarCte(enviCTe);
-            if (!retorno.getCStat().equals(StatusCte.LOTE_RECEBIDO.getCode())) {
-                throw new EmissorException("Status:" + retorno.getCStat() + " - Motivo:" + retorno.getXMotivo());
+            if (!retorno.getCStat().equals(StatusEnum.LOTE_RECEBIDO.getCode())) {
+                throw new CteException("Status:" + retorno.getCStat() + " - Motivo:" + retorno.getXMotivo());
             }
 
             String recibo = retorno.getInfRec().getNRec();
@@ -216,20 +216,21 @@ Exemplo de Como Ficaria o Envio da CT-e.
                 }
             }
 
-            if (!retornoCte.getCStat().equals(StatusCte.LOTE_PROCESSADO.getCode())) {
-                throw new EmissorException("Status:" + retornoCte.getCStat() + " - " + retornoCte.getXMotivo());
+            if (!retornoCte.getCStat().equals(StatusEnum.LOTE_PROCESSADO.getCode())) {
+                throw new CteException("Status:" + retornoCte.getCStat() + " - " + retornoCte.getXMotivo());
             }
 
             System.out.println("Status: " + retornoCte.getProtCTe().get(0).getInfProt().getCStat() + " - " + retornoCte.getProtCTe().get(0).getInfProt().getXMotivo());
             System.out.println("Data: " + retornoCte.getProtCTe().get(0).getInfProt().getDhRecbto());
-            System.out.println("Protocolo: " + retornoCte.getProtCTe().get(0).getInfProt().getNProt());
 
-            System.out.println("XML Final: " + XmlUtil.criaCteProc(enviCTe, retornoCte.getProtCTe().get(0)));
+            if (retornoCte.getProtCTe().get(0).getInfProt().getCStat().equals(StatusEnum.AUTORIZADO.getCode())) {
+                System.out.println("Protocolo: " + retornoCte.getProtCTe().get(0).getInfProt().getNProt());
+                System.out.println("XML Final: " + XmlUtil.criaCteProc(enviCTe, retornoCte.getProtCTe().get(0)));
+            }
 
-        } catch (EmissorException | JAXBException | InterruptedException | CertificadoException e) {
+        } catch (CteException | JAXBException | InterruptedException | CertificadoException e) {
             System.out.println("Erro:" + e.getMessage());
         }
 
     }
-
     }
