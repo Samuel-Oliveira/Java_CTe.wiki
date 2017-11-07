@@ -30,9 +30,9 @@ Função para Cancelar a CTe:
 			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
 			ConfiguracoesIniciais config =  ConfigTeste.iniciaConfiguracoes();
 
-			String chave = "52171118521886000184570010000001051000001058"; // TODO Preencha a Chave
-			String protocolo = "352170000020767"; // TODO Preencha o Protocolo
-			String cnpj = "18521886000184"; // TODO Preencha o Cnpj
+			String chave = ""; // TODO Preencha a Chave
+			String protocolo = ""; // TODO Preencha o Protocolo
+			String cnpj = ""; // TODO Preencha o Cnpj
 			String numeroSeqCancelamento = "01"; // TODO Preencha
 			String id = "ID"+ ConstantesCte.EVENTOS.CANCELAMENTO_COD + chave + numeroSeqCancelamento;
 			String justificativa = "Teste de Cancelmento"; // TODO Preencha
