@@ -5,10 +5,10 @@ Função para fazer a Consulta e download de Cte:
     import br.com.samuelweb.certificado.exception.CertificadoException;
     import br.com.samuelweb.cte.Cte;
     import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-    import br.com.samuelweb.cte.dom.StatusCte;
-    import br.com.samuelweb.cte.exception.EmissorException;
-    import br.com.samuelweb.util.ConstantesCte;
-    import br.com.samuelweb.util.XmlUtil;
+    import br.com.samuelweb.cte.dom.StatusEnum;
+    import br.com.samuelweb.cte.exception.CteException;
+    import br.com.samuelweb.cte.util.ConstantesCte;
+    import br.com.samuelweb.cte.util.XmlUtil;
     import br.inf.portalfiscal.cte.schema_300.retdistdfeint.RetDistDFeInt;
     import java.io.IOException;
     import java.util.List;
@@ -16,7 +16,7 @@ Função para fazer a Consulta e download de Cte:
     /**
      * @author Samuel Oliveira
      */
-    public class DistDfe {
+    public class DistDfeCte {
 
     public static void main(String[] args) {
 
@@ -25,7 +25,7 @@ Função para fazer a Consulta e download de Cte:
             ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
             String cnpj = ""; // TODO Preencher Cnpj
-            String nsu = "000000000000000";// TODO Preencher Nsu
+            String nsu = "000000000000000"; // TODO Preencher Nsu
 
             RetDistDFeInt retorno = Cte.distribuicaoDfe(ConstantesCte.TIPOS.CNPJ, cnpj, nsu);
             System.out.println("Status:" + retorno.getCStat());
@@ -33,7 +33,7 @@ Função para fazer a Consulta e download de Cte:
             System.out.println("Max NSU:" + retorno.getMaxNSU());
             System.out.println("Ult NSU:" + retorno.getUltNSU());
 
-            if (StatusCte.DOC_LOCALIZADO_PARA_DESTINATARIO.equals(retorno.getCStat())) {
+            if (StatusEnum.DOC_LOCALIZADO_PARA_DESTINATARIO.equals(retorno.getCStat())) {
 
                 List<RetDistDFeInt.LoteDistDFeInt.DocZip> listaDoc = retorno.getLoteDistDFeInt().getDocZip();
 
@@ -45,7 +45,7 @@ Função para fazer a Consulta e download de Cte:
                 }
             }
 
-        } catch (EmissorException | CertificadoException | IOException e) {
+        } catch (CteException | CertificadoException | IOException e) {
             System.out.println("Erro:" + e.getMessage());
         }
 
