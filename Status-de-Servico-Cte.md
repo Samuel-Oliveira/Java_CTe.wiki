@@ -5,13 +5,13 @@ Função para consultar o Status de Serviço Da Sefaz:
     import br.com.samuelweb.certificado.exception.CertificadoException;
     import br.com.samuelweb.cte.Cte;
     import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-    import br.com.samuelweb.cte.exception.EmissorException;
+    import br.com.samuelweb.cte.exception.CteException;
     import br.inf.portalfiscal.cte.schema_300.retConsStatServCTe.TRetConsStatServ;
 
     /**
      * @author Samuel Oliveira
      */
-    public class Status {
+    public class StatusCte {
 
     public static void main(String[] args) {
         try {
@@ -25,7 +25,7 @@ Função para consultar o Status de Serviço Da Sefaz:
             System.out.println("Motivo:" + retorno.getXMotivo());
             System.out.println("Data:" + retorno.getDhRecbto());
 
-        } catch (EmissorException | CertificadoException e) {
+        } catch (CteException | CertificadoException e) {
             System.out.println("Erro:" + e.getMessage());
         }
     }
