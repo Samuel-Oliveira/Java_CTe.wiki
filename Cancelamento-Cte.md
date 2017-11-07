@@ -2,40 +2,40 @@
 
 Função para Cancelar a CTe:
 
-    import br.com.samuelweb.certificado.exception.CertificadoException;
-    import br.com.samuelweb.cte.Cte;
-    import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-    import br.com.samuelweb.cte.dom.StatusCte;
-    import br.com.samuelweb.cte.exception.EmissorException;
-    import br.com.samuelweb.util.ConstantesCte;
-    import br.com.samuelweb.util.ObjetoUtil;
-    import br.com.samuelweb.util.XmlUtil;
-    import br.inf.portalfiscal.cte.schema_300.evCancCTe.EvCancCTe;
-    import br.inf.portalfiscal.cte.schema_300.evCancCTe.TEvento;
-    import br.inf.portalfiscal.cte.schema_300.evCancCTe.TProcEvento;
-    import br.inf.portalfiscal.cte.schema_300.evCancCTe.TRetEvento;
-    import javax.xml.bind.JAXBException;
-    import java.time.LocalDateTime;
+	import br.com.samuelweb.certificado.exception.CertificadoException;
+	import br.com.samuelweb.cte.Cte;
+	import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
+	import br.com.samuelweb.cte.dom.StatusEnum;
+	import br.com.samuelweb.cte.exception.CteException;
+	import br.com.samuelweb.cte.util.ConstantesCte;
+	import br.com.samuelweb.cte.util.ObjetoUtil;
+	import br.com.samuelweb.cte.util.XmlUtil;
+	import br.inf.portalfiscal.cte.schema_300.evCancCTe.EvCancCTe;
+	import br.inf.portalfiscal.cte.schema_300.evCancCTe.TEvento;
+	import br.inf.portalfiscal.cte.schema_300.evCancCTe.TProcEvento;
+	import br.inf.portalfiscal.cte.schema_300.evCancCTe.TRetEvento;
+	import javax.xml.bind.JAXBException;
+	import java.time.LocalDateTime;
 
-
-    /**
-     * @author Samuel Oliveira
-     *
-     */
-    public class Cancelar {
+	/**
+	 * @author Samuel Oliveira
+	 *
+	 */
+	public class CancelarCte {
 
     public static void main(String[] args) {
 
 		try {
-			// Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
+
+			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
 			ConfiguracoesIniciais config =  ConfigTeste.iniciaConfiguracoes();
 
-			String chave = ""; //TODO Preencha a Chave
-			String protocolo = ""; //TODO Preencha o Protocolo
-			String cnpj = ""; //TODO Preencha o Cnpj
-			String numeroSeqCancelamento = "01"; //TODO Prencha o Sequencial com 2 digitos e Zero a esquerda  
+			String chave = "52171118521886000184570010000001051000001058"; // TODO Preencha a Chave
+			String protocolo = "352170000020767"; // TODO Preencha o Protocolo
+			String cnpj = "18521886000184"; // TODO Preencha o Cnpj
+			String numeroSeqCancelamento = "01"; // TODO Preencha
 			String id = "ID"+ ConstantesCte.EVENTOS.CANCELAMENTO_COD + chave + numeroSeqCancelamento;
-			String justificativa = "Teste de Cancelmento"; //TODO Preencha a Justificativa
+			String justificativa = "Teste de Cancelmento"; // TODO Preencha
 
 			TEvento enviEvento = new TEvento();
 			enviEvento.setVersao(config.getVersao());
@@ -64,7 +64,7 @@ Função para Cancelar a CTe:
 
 			TRetEvento retorno = Cte.cancelarCte(enviEvento, true);
 
-			if(!retorno.getInfEvento().getCStat().equals(StatusCte.EVENTO_VINCULADO.getCode())){
+			if(!retorno.getInfEvento().getCStat().equals(StatusEnum.EVENTO_VINCULADO.getCode())){
 
 				System.out.println("Erro Status:" + retorno.getInfEvento().getCStat());
 				System.out.println("Erro Motivo:" + retorno.getInfEvento().getXMotivo());
@@ -84,7 +84,7 @@ Função para Cancelar a CTe:
 				System.out.println("Xml Final Cancelamento Proc: "+ XmlUtil.objectCteToXml(procEvento));
 			}
 
-		} catch (EmissorException | JAXBException | CertificadoException e) {
+		} catch (CteException | JAXBException | CertificadoException e) {
 			System.out.println("Erro:" + e.getMessage());
 		}
 	}
