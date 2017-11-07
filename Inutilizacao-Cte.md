@@ -5,8 +5,8 @@ Função para Inutilizar faixa de números da Cte:
 	import br.com.samuelweb.certificado.exception.CertificadoException;
 	import br.com.samuelweb.cte.Cte;
 	import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-	import br.com.samuelweb.cte.exception.EmissorException;
-	import br.com.samuelweb.util.ConstantesCte;
+	import br.com.samuelweb.cte.exception.CteException;
+	import br.com.samuelweb.cte.util.ConstantesCte;
 	import br.inf.portalfiscal.cte.schema_300.inutCTe.TInutCTe;
 	import br.inf.portalfiscal.cte.schema_300.retInutCTe.TRetInutCTe;
 
@@ -14,7 +14,7 @@ Função para Inutilizar faixa de números da Cte:
 	 * @author Samuel Oliveira
 	 *
 	 */
-	public class Inutilizar {
+	public class InutilizarCte {
 
 	public static void main(String[] args) {
 
@@ -22,8 +22,8 @@ Função para Inutilizar faixa de números da Cte:
 			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
 			ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
 
-			String numeroInicial = "000005560"; // TODO Preencha Numeração Inicial Com 9 Digitos e 0 a esquerda
-			String numeroFinal = "000005565"; // TODO Preencha Numeração Final Com 9 Digitos e 0 a esquerda
+			String numeroInicial = "000005566"; // TODO Preencha Numeração Inicial Com 9 Digitos e 0 a esquerda
+			String numeroFinal = "000005566"; // TODO Preencha Numeração Final Com 9 Digitos e 0 a esquerda
 			String cnpj = ""; // TODO Preencha Cnpj
 			String serie = "1"; // TODO Preencha Serie
 			String modelo = "57"; // TODO Preencha MOdelo
@@ -56,7 +56,7 @@ Função para Inutilizar faixa de números da Cte:
 			System.out.println("Motivo:" + infRetorno.getXMotivo());
 			System.out.println("Data:" + infRetorno.getDhRecbto());
 
-		} catch (EmissorException | CertificadoException e) {
+		} catch (CteException | CertificadoException e) {
 			System.out.println("Erro:" + e.getMessage());
 		}
 	}
