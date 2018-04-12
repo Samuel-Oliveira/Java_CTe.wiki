@@ -4,7 +4,7 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
 
 ## Certificado Digital do Repositorio Do Windows A1 e A3:
 
-              public static ConfiguracoesIniciaisCte iniciaConfigurações() throws CteException {
+              public static ConfiguracoesIniciais iniciaConfigurações() throws CteException {
 		// Certificado Windows
 		Certificado certificado = CertificadoService.listaCertificadosWindows().get(0);
 			
@@ -14,11 +14,11 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
 
 ## Certificado Digital por Arquivo .pfx
 
-	public static ConfiguracoesIniciaisCte iniciaConfigurações() throws CteException {
+	public static ConfiguracoesIniciais iniciaConfigurações() throws CteException {
 		// Certificado Arquivo, Parametros: -Caminho Certificado, - Senha
 		Certificado certificado = CertificadoService.certificadoPfx("c:/certificado/certificado.pfx", "123456");
 
-		return ConfiguracoesIniciaisCte.iniciaConfiguracoes(Estados.GO, ConstantesUtil.AMBIENTE.HOMOLOGACAO,
+		return ConfiguracoesIniciais.iniciaConfiguracoes(Estados.GO, ConstantesUtil.AMBIENTE.HOMOLOGACAO,
 				certificado, "C:\\Cte\\Schemas", ConstantesUtil.VERSAO.V3_00);
 	}
 
