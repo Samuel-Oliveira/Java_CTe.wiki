@@ -8,8 +8,8 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
 		// Certificado Windows
 		Certificado certificado = CertificadoService.listaCertificadosWindows().get(0);
 			
-		return ConfiguracoesIniciaisCte.iniciaConfiguracoes(Estados.GO, ConstantesUtil.AMBIENTE.HOMOLOGACAO,
-				certificado, "C:\\Cte\\Schemas", ConstantesUtil.VERSAO.V3_00);
+		return ConfiguracoesIniciaisCte.iniciaConfiguracoes(Estados.GO, ConstantesCte.AMBIENTE.HOMOLOGACAO,
+				certificado, "C:\\Cte\\Schemas", ConstantesCte.VERSAO.V3_00);
 	}
 
 ## Certificado Digital por Arquivo .pfx
