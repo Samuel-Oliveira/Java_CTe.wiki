@@ -1,50 +1,55 @@
-# **Situação Cte**
-Função para consultar a Situação da Cte na Sefaz:
+# Consulta Situação
 
-	import br.com.samuelweb.certificado.exception.CertificadoException;
-	import br.com.samuelweb.cte.Cte;
-	import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-	import br.com.samuelweb.cte.exception.CteException;
-	import br.com.samuelweb.cte.util.ObjetoUtil;
-	import br.com.samuelweb.cte.util.XmlUtil;
-	import br.inf.portalfiscal.cte.schema_300.enviCTe.TEnviCTe;
-	import br.inf.portalfiscal.cte.schema_300.procCTe.TProtCTe;
-	import br.inf.portalfiscal.cte.schema_300.retConsSitCTe.TRetConsSitCTe;
-	import javax.xml.bind.JAXBException;
+Função para fazer a Consulta e download de Cte.
 
-	/**
-	 * @author Samuel Oliveira
-	 *
-	 */
-	public class ConsultaCte {
+```java title="DistDfeCte.java"
+import br.com.swconsultoria.cte.Cte;
+import br.com.swconsultoria.cte.dom.ConfiguracoesCte;
+import br.com.swconsultoria.cte.dom.enuns.ConsultaDFeEnum;
+import br.com.swconsultoria.cte.dom.enuns.StatusCteEnum;
+import br.com.swconsultoria.cte.exception.CteException;
+import br.com.swconsultoria.cte.schema_100.retdistdfeint.RetDistDFeInt;
+import br.com.swconsultoria.cte.util.XmlCteUtil;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * @author Samuel Oliveira
+ */
+public class DistDfeCte {
 
     public static void main(String[] args) {
 
-		try {
-			//Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
-            ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
+        try {
+            //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
+            ConfiguracoesCte config = ConfigTeste.iniciaConfiguracoes();
 
-            String chave = ""; // TODO Preencha A Chave
+            String cnpj = ""; // TODO Preencher Cnpj
+            String nsu = "000000000000000"; // TODO Preencher Nsu
 
-            TRetConsSitCTe retorno = Cte.consultaXml(chave);
+            RetDistDFeInt retorno = Cte.distribuicaoDfe(config, br.com.swconsultoria.cte.dom.enuns.PessoaEnum.JURIDICA, cnpj, ConsultaDFeEnum.NSU, nsu);
+            System.out.println("Status:" + retorno.getCStat());
+            System.out.println("Motivo:" + retorno.getXMotivo());
+            System.out.println("Max NSU:" + retorno.getMaxNSU());
+            System.out.println("Ult NSU:" + retorno.getUltNSU());
 
-			System.out.println("Status:" + retorno.getCStat());
-			System.out.println("Motivo:" + retorno.getXMotivo());
+            if (StatusCteEnum.DOC_LOCALIZADO_PARA_DESTINATARIO.equals(retorno.getCStat())) {
 
-			// Transforma O ProtCte do Retorno em XML
-			String infProt = ObjetoUtil.elementToString(retorno.getProtCTe().getAny());
-			TProtCTe tProtCTe = new TProtCTe();
-			tProtCTe.setVersao(retorno.getProtCTe().getVersao());
-			tProtCTe.setInfProt( XmlUtil.xmlToObject(infProt, TProtCTe.InfProt.class));
+                List<RetDistDFeInt.LoteDistDFeInt.DocZip> listaDoc = retorno.getLoteDistDFeInt().getDocZip();
 
-			//Pega a NOta Assinado e Adiciona o Protocolo. Transformando ela em ProcNfe.
-			TEnviCTe enviCte = XmlUtil.xmlToObject(XmlUtil.leXml("d:/teste/cte/teste.xml"), TEnviCTe.class);
-			System.out.println("Xml Final: " + XmlUtil.criaCteProc(enviCte, tProtCTe));
+                System.out.println("Encontrado " + listaDoc.size() + " Notas.");
+                for (RetDistDFeInt.LoteDistDFeInt.DocZip docZip : listaDoc) {
+                    System.out.println("Schema: " + docZip.getSchema());
+                    System.out.println("NSU:" + docZip.getNSU());
+                    System.out.println("XML: " + XmlCteUtil.gZipToXml(docZip.getValue()));
+                }
+            }
 
-		} catch (CteException | JAXBException | CertificadoException e) {
-			System.out.println("Erro:" + e.getMessage());
-		}
+        } catch (CteException | IOException e) {
+            System.out.println("Erro:" + e.getMessage());
+        }
 
-
-	}
-	}
+    }
+}
+```
