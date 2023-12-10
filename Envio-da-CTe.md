@@ -1,236 +1,242 @@
+# Envio
+
 Exemplo de Como Ficaria o Envio da CT-e.
 
-    import br.com.samuelweb.certificado.exception.CertificadoException;
-    import br.com.samuelweb.cte.Cte;
-    import br.com.samuelweb.cte.dom.ConfiguracoesIniciais;
-    import br.com.samuelweb.cte.dom.StatusEnum;
-    import br.com.samuelweb.cte.exception.CteException;
-    import br.com.samuelweb.cte.util.ObjetoUtil;
-    import br.com.samuelweb.cte.util.XmlUtil;
-    import br.inf.portalfiscal.cte.schema_300.cteModalRodoviario.Rodo;
-    import br.inf.portalfiscal.cte.schema_300.enviCTe.TEnviCTe;
-    import br.inf.portalfiscal.cte.schema_300.retEnviCTe.TRetEnviCTe;
-    import javax.xml.bind.JAXBException;
-    import java.time.LocalDateTime;
+```java title="EnvioCte.java"
+package cte;
 
-    /**
-     * @author Samuel Oliveira
-     */
-    public class EnvioCte {
+import br.com.swconsultoria.cte.Cte;
+import br.com.swconsultoria.cte.dom.ConfiguracoesCte;
+import br.com.swconsultoria.cte.dom.enuns.StatusCteEnum;
+import br.com.swconsultoria.cte.exception.CteException;
+import br.com.swconsultoria.cte.schema_400.cte.TRetCTe;
+import br.com.swconsultoria.cte.schema_400.cte.TUFSemEX;
+import br.com.swconsultoria.cte.schema_400.cte.TUf;
+import br.com.swconsultoria.cte.schema_400.cteModalRodoviario.Rodo;
+import br.com.swconsultoria.cte.schema_400.cte.TCTe;
+import br.com.swconsultoria.cte.util.ChaveUtil;
+import br.com.swconsultoria.cte.util.ConstantesCte;
+import br.com.swconsultoria.cte.util.ObjetoCTeUtil;
+import br.com.swconsultoria.cte.util.XmlCteUtil;
+
+import java.time.LocalDateTime;
+import java.util.Random;
+
+/**
+ * @author Samuel Oliveira
+ */
+public class EnvioCte {
 
     public static void main(String[] args) {
 
         try {
             //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
-            ConfiguracoesIniciais config = ConfigTeste.iniciaConfiguracoes();
+            ConfiguracoesCte config = ConfigTeste.iniciaConfiguracoes();
 
-            String numero = "105"; //TODO Preencha o NUmero
-            String numeroChave = "000000" + numero;
-            String cct = "00000" + numero;
-            String cnpj = ""; //TODO Preencha o Cnpj
+            String cnpj = "10732644000128"; //TODO Preencha o Cnpj
+            String modelo = "57";
+            int serie = 1;
+            int numero = 224;
+            String tipoEmissao = "1";
+            String cct = String.format("%08d", new Random().nextInt(99999999));
 
             // Inicia As Configurações
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe cte = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe();
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte infCTe = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte();
+            TCTe cte = new TCTe();
+            TCTe.InfCte infCTe = new TCTe.InfCte();
 
             // Substitua X Pela Chave
-            String chave = "521711" + cnpj + "57001" + numeroChave + "1" + cct; //TODO Preencha a Chave
-            String chaveCompl = chave + XmlUtil.modulo11(chave);
+            ChaveUtil chaveUtil = new ChaveUtil(config.getEstado(),
+                    cnpj, modelo, serie, numero,
+                    tipoEmissao, cct, LocalDateTime.now());
 
-            infCTe.setId("CTe" + chaveCompl);
-            infCTe.setVersao(config.getVersao());
+            String chave = chaveUtil.getChaveCT();
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Ide ide = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Ide();
-            ide.setCUF(config.getEstado().getCodigoIbge());
+            infCTe.setId(chave);
+            infCTe.setVersao(ConstantesCte.VERSAO.CTE);
+
+            TCTe.InfCte.Ide ide = new TCTe.InfCte.Ide();
+            ide.setCUF(config.getEstado().getCodigoUF());
             ide.setCCT(cct);
             ide.setCFOP("5351");
             ide.setNatOp("TRANSPORTE INTERNO");
-            ide.setMod("57");
-            ide.setSerie("1");
-            ide.setNCT(numero);
-            ide.setDhEmi(XmlUtil.dataCte(LocalDateTime.now()));
+            ide.setMod(modelo);
+            ide.setSerie(String.valueOf(serie));
+            ide.setNCT(String.valueOf(numero));
+            ide.setDhEmi(XmlCteUtil.dataCte(LocalDateTime.now()));
             ide.setTpImp("1");
-            ide.setTpEmis("1");
-            ide.setCDV("" + XmlUtil.modulo11(chave));
-            ide.setTpAmb(config.getAmbiente());
+            ide.setTpEmis(tipoEmissao);
+            ide.setCDV(chaveUtil.getDigitoVerificador());
+            ide.setTpAmb(config.getAmbiente().getCodigo());
             ide.setTpCTe("0");
             ide.setProcEmi("0");
             ide.setVerProc("1.0");
             ide.setCMunEnv("5219753");
             ide.setXMunEnv("Anapolis");
-            ide.setUFEnv(br.inf.portalfiscal.cte.schema_300.enviCTe.TUf.valueOf("GO"));
+            ide.setUFEnv(TUf.valueOf("GO"));
             ide.setModal("01");
             ide.setTpServ("0");
             ide.setCMunIni("5219753");
             ide.setXMunIni("Anapolis");
-            ide.setUFIni(br.inf.portalfiscal.cte.schema_300.enviCTe.TUf.valueOf("GO"));
+            ide.setUFIni(TUf.valueOf("GO"));
             ide.setCMunFim("5219753");
             ide.setXMunFim("Anapolis");
-            ide.setUFFim(br.inf.portalfiscal.cte.schema_300.enviCTe.TUf.valueOf("GO"));
+            ide.setUFFim(TUf.valueOf("GO"));
             ide.setRetira("1");
             ide.setIndIEToma("1");
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Ide.Toma3 toma3 = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Ide.Toma3();
+            TCTe.InfCte.Ide.Toma3 toma3 = new TCTe.InfCte.Ide.Toma3();
             toma3.setToma("3");
             ide.setToma3(toma3);
             infCTe.setIde(ide);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Compl compl = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Compl();
+            TCTe.InfCte.Compl compl = new TCTe.InfCte.Compl();
             compl.setXObs("FORMA DE PAGAMENTO DEPOSITO BANCARIO,FAVOR ENVIAR COPIA DO COMPROVANTE PARA O TRANSPORTADOR E ANEXAR VIA A DA CONTABILIDADE");
             infCTe.setCompl(compl);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Emit emit = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Emit();
+            TCTe.InfCte.Emit emit = new TCTe.InfCte.Emit();
             emit.setCNPJ(cnpj);
-            emit.setIE("");
-            emit.setXNome("");
-            emit.setXFant("");
+            emit.setIE("104519304");
+            emit.setXNome("TRC TRANSPORTES LTDA");
+            emit.setXFant("TRC TRANSPORTES LTDA");
+            emit.setCRT("1");
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TEndeEmi enderEmit = new br.inf.portalfiscal.cte.schema_300.enviCTe.TEndeEmi();
+            br.com.swconsultoria.cte.schema_400.cte.TEndeEmi enderEmit = new br.com.swconsultoria.cte.schema_400.cte.TEndeEmi();
             enderEmit.setXLgr("AV SANTO ANTONIO & CIA");
             enderEmit.setNro("0");
             enderEmit.setXCpl("QD 17 LT 01-02-03");
             enderEmit.setXBairro("PQ STO ANTONIO");
             enderEmit.setCMun("5219753");
             enderEmit.setXMun("SANTO ANTONIO DO DESCOBERTO");
-            enderEmit.setUF(br.inf.portalfiscal.cte.schema_300.enviCTe.TUFSemEX.valueOf("GO"));
+            enderEmit.setUF(TUFSemEX.valueOf("GO"));
             enderEmit.setCEP("72900000");
             enderEmit.setFone("6233215175");
 
             emit.setEnderEmit(enderEmit);
             infCTe.setEmit(emit);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Rem rem = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Rem();
-            rem.setCNPJ("");
-            rem.setIE("");
+            TCTe.InfCte.Rem rem = new TCTe.InfCte.Rem();
+            rem.setCNPJ("01241994000605");
+            rem.setIE("103255788");
             rem.setXNome("CT-E EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL");
             rem.setEmail("samuel@autocomsistemas.com.br");
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TEndereco enderRem = new br.inf.portalfiscal.cte.schema_300.enviCTe.TEndereco();
+            br.com.swconsultoria.cte.schema_400.cte.TEndereco enderRem = new br.com.swconsultoria.cte.schema_400.cte.TEndereco();
             enderRem.setXLgr("Rua: Teste");
             enderRem.setNro("0");
             enderRem.setXBairro("TESTE");
             enderRem.setCMun("5219753");
             enderRem.setXMun("SANTO ANTONIO DO DESCOBERTO");
-            enderRem.setUF(br.inf.portalfiscal.cte.schema_300.enviCTe.TUf.GO);
+            enderRem.setUF(TUf.GO);
             enderRem.setCEP("75120683");
             enderRem.setCPais("1058");
             enderRem.setXPais("Brasil");
             rem.setEnderReme(enderRem);
             infCTe.setRem(rem);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Dest dest = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Dest();
-            dest.setCNPJ("");
-            dest.setIE("");
+            TCTe.InfCte.Dest dest = new TCTe.InfCte.Dest();
+            dest.setCNPJ("07826959000120");
+            dest.setIE("104024585");
             dest.setXNome("CT-E EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL");
             dest.setEmail("samuel@autocomsistemas.com.br");
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TEndereco enderDest = new br.inf.portalfiscal.cte.schema_300.enviCTe.TEndereco();
+            br.com.swconsultoria.cte.schema_400.cte.TEndereco enderDest = new br.com.swconsultoria.cte.schema_400.cte.TEndereco();
             enderDest.setXLgr("Rua: Teste");
             enderDest.setNro("0");
             enderDest.setXBairro("TESTE");
             enderDest.setCMun("5219753");
             enderDest.setXMun("SANTO ANTONIO DO DESCOBERTO");
-            enderDest.setUF(br.inf.portalfiscal.cte.schema_300.enviCTe.TUf.GO);
+            enderDest.setUF(TUf.GO);
             enderDest.setCEP("75120683");
             enderDest.setCPais("1058");
             enderDest.setXPais("Brasil");
             dest.setEnderDest(enderDest);
             infCTe.setDest(dest);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.VPrest prest = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.VPrest();
+            TCTe.InfCte.VPrest prest = new TCTe.InfCte.VPrest();
             prest.setVTPrest("410.00");
             prest.setVRec("410.00");
+
+            TCTe.InfCte.VPrest.Comp comp = new TCTe.InfCte.VPrest.Comp();
+            comp.setVComp("500.00");
+            comp.setXNome("TESTE");
+            prest.getComp().add(comp);
             infCTe.setVPrest(prest);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Imp imp = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.Imp();
+            TCTe.InfCte.Imp imp = new TCTe.InfCte.Imp();
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TImp icms = new br.inf.portalfiscal.cte.schema_300.enviCTe.TImp();
+            br.com.swconsultoria.cte.schema_400.cte.TImp icms = new br.com.swconsultoria.cte.schema_400.cte.TImp();
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TImp.ICMS45 icms45 = new br.inf.portalfiscal.cte.schema_300.enviCTe.TImp.ICMS45();
+            br.com.swconsultoria.cte.schema_400.cte.TImp.ICMS45 icms45 = new br.com.swconsultoria.cte.schema_400.cte.TImp.ICMS45();
             icms45.setCST("40");
             icms.setICMS45(icms45);
 
             imp.setICMS(icms);
             infCTe.setImp(imp);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm infCTeNorm = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm();
+            TCTe.InfCte.InfCTeNorm infCTeNorm = new TCTe.InfCte.InfCTeNorm();
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfCarga infCarga = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfCarga();
+            TCTe.InfCte.InfCTeNorm.InfCarga infCarga = new TCTe.InfCte.InfCTeNorm.InfCarga();
             infCarga.setVCarga("29100.00");
             infCarga.setProPred("OLEO DIESEL");
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfCarga.InfQ infQ = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfCarga.InfQ();
+            TCTe.InfCte.InfCTeNorm.InfCarga.InfQ infQ = new TCTe.InfCte.InfCTeNorm.InfCarga.InfQ();
             infQ.setCUnid("04");
             infQ.setTpMed("LT");
             infQ.setQCarga("10000.0000");
             infCarga.getInfQ().add(infQ);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfDoc infDoc = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfDoc();
+            TCTe.InfCte.InfCTeNorm.InfDoc infDoc = new TCTe.InfCte.InfCTeNorm.InfDoc();
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfDoc.InfNFe infNFe = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfDoc.InfNFe();
+            TCTe.InfCte.InfCTeNorm.InfDoc.InfNFe infNFe = new TCTe.InfCte.InfCTeNorm.InfDoc.InfNFe();
             infNFe.setChave("52170101241994000605550030002868271002045403");
             infDoc.getInfNFe().add(infNFe);
 
-            br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfModal infModal = new br.inf.portalfiscal.cte.schema_300.enviCTe.TCTe.InfCte.InfCTeNorm.InfModal();
-            infModal.setVersaoModal(config.getVersao());
+            TCTe.InfCte.InfCTeNorm.InfModal infModal = new TCTe.InfCte.InfCTeNorm.InfModal();
+            infModal.setVersaoModal(ConstantesCte.VERSAO.CTE);
 
-            br.inf.portalfiscal.cte.schema_300.cteModalRodoviario.Rodo rodo = new br.inf.portalfiscal.cte.schema_300.cteModalRodoviario.Rodo();
-            rodo.setRNTRC("");
+            Rodo rodo = new Rodo();
+            rodo.setRNTRC("47008950");
 
-            infModal.setAny(ObjetoUtil.objectToElement(rodo, Rodo.class, "rodo"));
+            infModal.setAny(ObjetoCTeUtil.objectToElement(rodo, Rodo.class, "rodo"));
 
             infCTeNorm.setInfCarga(infCarga);
             infCTeNorm.setInfDoc(infDoc);
             infCTeNorm.setInfModal(infModal);
 
             infCTe.setInfCTeNorm(infCTeNorm);
-
-            // Monta EnviCte
-            TEnviCTe enviCTe = new TEnviCTe();
-            enviCTe.setVersao(config.getVersao());
-            enviCTe.setIdLote("1");
-
             cte.setInfCte(infCTe);
-            enviCTe.getCTe().add(cte);
-
             // MOnta e Assina o XML
-            enviCTe = Cte.montaCte(enviCTe, true);
+            TCTe enviCTe = Cte.montaCte(config, cte, true);
+
+            //Adiciona QRCode
+            TCTe.InfCTeSupl infCTeSupl = new TCTe.InfCTeSupl();
+            infCTeSupl.setQrCodCTe(ObjetoCTeUtil.criaQRCode(
+                    cte.getInfCte().getId().substring(3),
+                    config));
+
+            enviCTe.setInfCTeSupl(infCTeSupl);
 
             // Envia a Cte para a Sefaz
-            TRetEnviCTe retorno = Cte.enviarCte(enviCTe);
-            if (!retorno.getCStat().equals(StatusEnum.LOTE_RECEBIDO.getCode())) {
+            TRetCTe retorno = Cte.enviarCte(config, enviCTe);
+            if (!retorno.getCStat().equals(StatusCteEnum.AUTORIZADO.getCodigo())) {
                 throw new CteException("Status:" + retorno.getCStat() + " - Motivo:" + retorno.getXMotivo());
             }
 
-            String recibo = retorno.getInfRec().getNRec();
+            System.out.println("Status: " + retorno.getProtCTe().getInfProt().getCStat() + " - " + retorno.getProtCTe().getInfProt().getXMotivo());
+            System.out.println("Data: " + retorno.getProtCTe().getInfProt().getDhRecbto());
 
-            br.inf.portalfiscal.cte.schema_300.retConsReciCTe.TRetConsReciCTe retornoCte;
-            while (true) {
-                retornoCte = Cte.consultaRecibo(recibo);
-                if (retornoCte.getCStat().equals("105")) {
-                    System.out.println("Lote Em Processamento, vai tentar novamente apos 2 Segundo.");
-                    Thread.sleep(2000);
-                } else {
-                    break;
-                }
-            }
 
-            if (!retornoCte.getCStat().equals(StatusEnum.LOTE_PROCESSADO.getCode())) {
-                throw new CteException("Status:" + retornoCte.getCStat() + " - " + retornoCte.getXMotivo());
-            }
+            System.out.println("Protocolo: " + retorno.getProtCTe().getInfProt().getNProt());
+            System.out.println("XML Final: " + XmlCteUtil.criaCteProc(enviCTe, retorno.getProtCTe()));
 
-            System.out.println("Status: " + retornoCte.getProtCTe().get(0).getInfProt().getCStat() + " - " + retornoCte.getProtCTe().get(0).getInfProt().getXMotivo());
-            System.out.println("Data: " + retornoCte.getProtCTe().get(0).getInfProt().getDhRecbto());
 
-            if (retornoCte.getProtCTe().get(0).getInfProt().getCStat().equals(StatusEnum.AUTORIZADO.getCode())) {
-                System.out.println("Protocolo: " + retornoCte.getProtCTe().get(0).getInfProt().getNProt());
-                System.out.println("XML Final: " + XmlUtil.criaCteProc(enviCTe, retornoCte.getProtCTe().get(0)));
-            }
-
-        } catch (CteException | JAXBException | InterruptedException | CertificadoException e) {
+        } catch (Exception e) {
             System.out.println("Erro:" + e.getMessage());
         }
 
+
     }
-    }
+
+}
+```
