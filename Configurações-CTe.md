@@ -7,9 +7,8 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
               public static ConfiguracoesIniciais iniciaConfigurações() throws CteException {
 		// Certificado Windows
 		Certificado certificado = CertificadoService.listaCertificadosWindows().get(0);
-			
-		return ConfiguracoesIniciaisCte.iniciaConfiguracoes(Estados.GO, ConstantesCte.AMBIENTE.HOMOLOGACAO,
-				certificado, "C:\\Cte\\Schemas", ConstantesCte.VERSAO.V3_00);
+
+                return ConfiguracoesCte.criarConfiguracoes(Estados.GO, ConstantesCte.AMBIENTE.HOMOLOGACAO,certificado, "schemas");
 	}
 
 ## Certificado Digital por Arquivo .pfx
@@ -18,8 +17,7 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
 		// Certificado Arquivo, Parametros: -Caminho Certificado, - Senha
 		Certificado certificado = CertificadoService.certificadoPfx("c:/certificado/certificado.pfx", "123456");
 
-		return ConfiguracoesIniciais.iniciaConfiguracoes(Estados.GO, ConstantesUtil.AMBIENTE.HOMOLOGACAO,
-				certificado, "C:\\Cte\\Schemas", ConstantesUtil.VERSAO.V3_00);
+                return ConfiguracoesCte.criarConfiguracoes(Estados.GO, ConstantesCte.AMBIENTE.HOMOLOGACAO,certificado, "schemas");
 	}
 
 
@@ -28,4 +26,3 @@ Para executar qualquer função CTe, deve-se inicializar as Configuração.
 - Ambiente (ConstantesUtil.AMBIENTE.PRODUCAO - Produção, ConstantesUtil.AMBIENTE.HOMOLOGACAO - Homologação) 
 - Certificado
 - Caminho da pasta que se encontra os Schemas Xsd
-- Versão da CTE.
