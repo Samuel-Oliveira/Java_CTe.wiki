@@ -2,52 +2,43 @@
 
 Função para fazer a Consulta e download de Cte.
 
-```java title="DistDfeCte.java"
-import br.com.swconsultoria.cte.Cte;
+```java title="ConsultaCte.java"
 import br.com.swconsultoria.cte.dom.ConfiguracoesCte;
-import br.com.swconsultoria.cte.dom.enuns.ConsultaDFeEnum;
-import br.com.swconsultoria.cte.dom.enuns.StatusCteEnum;
-import br.com.swconsultoria.cte.exception.CteException;
-import br.com.swconsultoria.cte.schema_100.retdistdfeint.RetDistDFeInt;
+import br.com.swconsultoria.cte.dom.enuns.AmbienteEnum;
+import br.com.swconsultoria.cte.dom.enuns.EstadosEnum;
+import br.com.swconsultoria.cte.schema_400.cte.TProtCTe;
+import br.com.swconsultoria.cte.schema_400.retConsSitCTe.TRetConsSitCTe;
+import br.com.swconsultoria.cte.util.ObjetoCTeUtil;
 import br.com.swconsultoria.cte.util.XmlCteUtil;
+import lombok.extern.java.Log;
 
-import java.io.IOException;
-import java.util.List;
+import java.util.logging.Level;
 
 /**
  * @author Samuel Oliveira
+ *
  */
-public class DistDfeCte {
+@Log
+public class TesteConsultaCte {
 
     public static void main(String[] args) {
 
         try {
-            //Veja https://github.com/Samuel-Oliveira/Java_CTe/wiki/Configura%C3%A7%C3%B5es-CTe
-            ConfiguracoesCte config = ConfigTeste.iniciaConfiguracoes();
+            ConfiguracoesCte configuracoesCte = TesteConfig.iniciaConfiguracoes(EstadosEnum.GO, AmbienteEnum.HOMOLOGACAO);
 
-            String cnpj = ""; // TODO Preencher Cnpj
-            String nsu = "000000000000000"; // TODO Preencher Nsu
+            String chave = "52230810732644000128570030000000031008968575";
 
-            RetDistDFeInt retorno = Cte.distribuicaoDfe(config, br.com.swconsultoria.cte.dom.enuns.PessoaEnum.JURIDICA, cnpj, ConsultaDFeEnum.NSU, nsu);
-            System.out.println("Status:" + retorno.getCStat());
-            System.out.println("Motivo:" + retorno.getXMotivo());
-            System.out.println("Max NSU:" + retorno.getMaxNSU());
-            System.out.println("Ult NSU:" + retorno.getUltNSU());
+            TRetConsSitCTe retorno = Cte.consultaXml(configuracoesCte, chave);
 
-            if (StatusCteEnum.DOC_LOCALIZADO_PARA_DESTINATARIO.equals(retorno.getCStat())) {
+            System.out.println("# XML: "+ XmlCteUtil.objectToXml(retorno));
 
-                List<RetDistDFeInt.LoteDistDFeInt.DocZip> listaDoc = retorno.getLoteDistDFeInt().getDocZip();
+            //Resultado
+            log.info("# Status: " + retorno.getCStat() + " - " + retorno.getXMotivo());
+            TProtCTe.InfProt infProt = ObjetoCTeUtil.elementToObject(retorno.getProtCTe().getAny(),TProtCTe.InfProt.class);
+            log.info("# Protocolo: " +infProt.getNProt());
 
-                System.out.println("Encontrado " + listaDoc.size() + " Notas.");
-                for (RetDistDFeInt.LoteDistDFeInt.DocZip docZip : listaDoc) {
-                    System.out.println("Schema: " + docZip.getSchema());
-                    System.out.println("NSU:" + docZip.getNSU());
-                    System.out.println("XML: " + XmlCteUtil.gZipToXml(docZip.getValue()));
-                }
-            }
-
-        } catch (CteException | IOException e) {
-            System.out.println("Erro:" + e.getMessage());
+        } catch (Exception e) {
+            log.log(Level.SEVERE, "Erro ao consultar XML", e);
         }
 
     }
